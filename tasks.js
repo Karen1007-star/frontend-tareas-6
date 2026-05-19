@@ -43,7 +43,7 @@ function deleteTask(li, item){
     deleTask.textContent = " 🗑";
 
     deleTask.addEventListener("click", (e) => {
-        e.stopPropagation()
+        // e.stopPropagation()
 
         if(confirm("¿Deseas eliminar la tarea?")){
             li.remove()
@@ -56,12 +56,12 @@ function deleteTask(li, item){
     return deleTask
 }
 
-function editTask(text, oldValue){
+function editTask(text, oldIndex){
     const ediTask = document.createElement("span")
     ediTask.textContent = " 📝";
 
     ediTask.addEventListener("click", (e) => {
-        e.stopPropagation()
+        // e.stopPropagation()
 
         const nuevo = prompt("Edita tarea", text.textContent)
 
@@ -70,7 +70,7 @@ function editTask(text, oldValue){
 
         text.textContent = nuevo
 
-        const index = tasks.indexOf(oldValue)
+        const index = tasks.indexOf(oldIndex)
         if(index !== -1){
             tasks[index] = nuevo
             localStorage.setItem("tasks", JSON.stringify(tasks))
