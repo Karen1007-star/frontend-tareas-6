@@ -1,0 +1,35 @@
+
+body{
+    display: flex;
+    justify-content: center;
+}
+.container{
+    display: flex;
+    flex-direction: column;
+    width: 50%;
+    text-align: center;
+    background:linear-gradient(rgb(0, 0, 166),rgb(5, 31, 5), rgb(105, 0, 0));
+    color: rgb(229, 255, 255);
+    padding: 2rem;
+    margin: 2rem;
+    border-radius: 5px;
+    height: 100%;
+}
+.ListTask{
+    list-style-type: none;
+    margin: 1rem;
+    padding: 0;
+}
+.container2{
+    padding: 1rem;
+    
+}
+.completed{
+   text-decoration: line-through;
+   opacity: 0.6;
+}
+.disabled{
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
