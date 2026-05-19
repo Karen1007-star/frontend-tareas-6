@@ -2,14 +2,100 @@ const textTask = document.querySelector(".textTask")
 const btnAdd = document.querySelector(".btnAdd")
 const ListTask = document.querySelector(".ListTask")
 const findTask= document.querySelector(".findTask")
+let tasks = []
+                                              
 
-function add(){
+function createTask(item){
     const li = document.createElement("li")
     const text = document.createElement("span")
-    const deleteBtn = deleteTask(li)
-    const editBtn = editTask(li)
 
-    text.addEventListener("click",()=>{
+    text.textContent = item
+
+    const deleteBtn = deleteTask(li, item)
+    const editBtn = editTask(text, item)
+
+    li.append(text)
+    li.append(deleteBtn)
+    li.append(editBtn)
+    ListTask.appendChild(li)
+
+    completar(text, editBtn, deleteBtn)
+}
+
+function add(){
+    const valueText = textTask.value  
+
+    if(valueText.trim() === ""){
+        return alert("ingresa un texto")
+    }
+
+    createTask(valueText)
+
+    tasks.push(valueText)
+    localStorage.setItem("tasks", JSON.stringify(tasks))
+
+    textTask.value=""
+    textTask.focus()
+}
+
+function deleteTask(li, item){
+    const deleTask = document.createElement("span")
+    deleTask.textContent = " 🗑";
+
+    deleTask.addEventListener("click", (e) => {
+        e.stopPropagation()
+
+        if(confirm("¿Deseas eliminar la tarea?")){
+            li.remove()
+
+            tasks = tasks.filter(t => t !== item)
+            localStorage.setItem("tasks", JSON.stringify(tasks))
+        }
+    })
+
+    return deleTask
+}
+
+function editTask(text, oldValue){
+    const ediTask = document.createElement("span")
+    ediTask.textContent = " 📝";
+
+    ediTask.addEventListener("click", (e) => {
+        e.stopPropagation()
+
+        const nuevo = prompt("Edita tarea", text.textContent)
+
+        if(nuevo === null) return
+        if(nuevo.trim() === "") return
+
+        text.textContent = nuevo
+
+        const index = tasks.indexOf(oldValue)
+        if(index !== -1){
+            tasks[index] = nuevo
+            localStorage.setItem("tasks", JSON.stringify(tasks))
+        }
+    })
+
+    return ediTask
+}
+
+function findTasks(){
+    const minsculaWord = findTask.value.toLowerCase();
+    const listaUnique = document.querySelectorAll("li");
+
+    listaUnique.forEach(li=>{
+        const text = li.children[0].textContent.toLowerCase();
+
+        if(text.includes(minsculaWord)){
+            li.style.display = "list-item";
+        }else{
+            li.style.display = "none";
+        }
+    });
+}
+function completar(text, editBtn, deleteBtn){
+        text.addEventListener("click",()=>{
         const completed = text.classList.toggle("completed")
         if(completed){
             editBtn.classList.add("disabled")
@@ -19,56 +105,7 @@ function add(){
             deleteBtn.classList.remove("disabled")
     }
     })
-    
-    const valueText = textTask.value                                                
-    if(valueText === "" && valueText.trim() === ""){
-        return alert("ingresa un texto")
-    }                                                                                                                                    
-    li.append(text)
-    li.append(deleteBtn)
-    li.append(editBtn)
-    ListTask.appendChild(li)
-
-    text.textContent = valueText
-   
-    textTask.value=""
-    textTask.focus();
 }
-
-function deleteTask(item){
-    const deleTask = document.createElement("span")
-    deleTask.textContent = " "+ "🗑";
-    deleTask.addEventListener("click",()=>{
-        if(confirm("deseas eliminar la tarea")){
-            item.remove()
-        }
-    }) 
-    return deleTask
-}
-function editTask(item){
-    const ediTask = document.createElement("span")
-    ediTask.textContent = " "+ "📝";
-    ediTask.addEventListener("click", ()=>{
-        const nuevo = prompt("edita tareas",item.firstChild.textContent)
-        if(nuevo == "") return
-        item.firstChild.textContent = nuevo
-    })
-    return ediTask
-}
-
-function findTasks(){
-    const minsculaWord = findTask.value.toLowerCase();
-    const listaUnique=document.querySelectorAll("li")
-    listaUnique.forEach(e=>{
-        const elemntWord=e.firstChild.textContent.toLowerCase()
-        if(elemntWord.includes(minsculaWord)){
-            e.style.display="list-item"
-        }else{
-            e.style.display="none"
-        }
-    })
-}
-
 
 btnAdd.addEventListener("click",add)
 textTask.addEventListener("keydown",(e)=>{
@@ -79,4 +116,10 @@ textTask.addEventListener("keydown",(e)=>{
 
 findTask.addEventListener("keyup",()=>{
     findTasks()
+})
+
+window.addEventListener("DOMContentLoaded", ()=>{
+    const saved = JSON.parse(localStorage.getItem("tasks")) || []
+    saved.forEach(task => createTask(task))
+    tasks = saved
 })
